@@ -8,6 +8,11 @@ Standalone verification service monorepo.
 - **Spring Boot:** `4.1.2` (pinned in `backend/pom.xml`)
 - **Build Tool:** Maven with Maven Wrapper (`backend/mvnw`)
 - **Starters:** Web (`spring-boot-starter-webmvc`), Validation (`spring-boot-starter-validation`), Actuator (`spring-boot-starter-actuator`)
+- **Redis (local lab):** `redis:8.12.2` (official Redis Open Source 8.x image, pinned in `compose.yaml`; persistence disabled)
+
+## Redis License
+
+Redis Open Source 8.x is available under your choice of **AGPLv3**, **RSALv2**, or **SSPLv1**. See the official Redis licensing documentation for details.
 
 ## Repository Layout
 
@@ -15,6 +20,7 @@ Standalone verification service monorepo.
 .
 ├── backend/       # Spring Boot application and Maven Wrapper
 ├── docs/          # Project documentation and progress tracking
+├── compose.yaml   # Local Redis service (127.0.0.1:6379, persistence disabled)
 ├── .env.example   # Sample environment variables (no real credentials)
 ├── .gitignore
 └── README.md
@@ -30,6 +36,27 @@ Standalone verification service monorepo.
    ```bash
    cp .env.example .env
    ```
+
+## Local Redis
+
+Start Redis (bound to `127.0.0.1:6379` only, with RDB snapshots and AOF disabled):
+
+```bash
+docker compose up -d redis
+```
+
+Check container status and health:
+
+```bash
+docker compose ps
+docker compose exec redis redis-cli PING
+```
+
+Stop Redis:
+
+```bash
+docker compose down
+```
 
 ## Run
 

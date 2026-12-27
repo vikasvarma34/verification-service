@@ -3,7 +3,8 @@
 | Task | Description | Status |
 | ---- | ----------- | ------ |
 | A01  | Minimal monorepo bootstrap (Java 21, Spring Boot 4.1.2, Maven Wrapper, Web/Validation/Actuator, context-load test, docs, gitignore, `.env.example`) | Completed (27 December 2026) |
-| A02  | Next task | Pending |
+| A02  | Local Redis 8.12.2 Compose service (`127.0.0.1:6379`, persistence disabled, healthcheck, docs) | Completed (27 December 2026) |
+| A03  | Next task | Pending |
 
 ## A01 Verification Evidence (27 December 2026)
 
@@ -15,3 +16,12 @@
 - Health endpoint: HTTP 200, status `UP`
 - `.gitignore` and `.env.example` reviewed
 - Non-blocking Mockito dynamic agent warning deferred
+
+## A02 Verification Evidence (27 December 2026)
+
+- Redis 8.12.2 running in Docker
+- Container healthy
+- Port bound to `127.0.0.1:6379`
+- `redis-cli PING` returned `PONG`
+- Runtime `CONFIG GET` confirmed `appendonly=no` and `save=""`
+- No unresolved implementation issues
