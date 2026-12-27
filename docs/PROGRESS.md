@@ -7,7 +7,8 @@
 | A03  | Manual Redis commands lab (`SET`, `GET`, `EX`, `TTL`, `HSET`, `HGETALL`, `EXPIRE`, `INCR`, `NX`) | Completed (27 December 2026) |
 | A04  | Spring Data Redis integration (`spring-boot-starter-data-redis`, env-based config, `StringRedisTemplate` integration test, docs) | Completed (27 December 2026) |
 | B01  | Secure OTP generation (`OtpGenerator` with reusable `SecureRandom`, locale-independent 6-digit formatting, unit tests) | Completed (27 December 2026) |
-| B02  | Next task | Pending |
+| B02  | OTP HMAC-SHA256 protection (`OtpHasher`, `OTP_HMAC_SECRET` startup validation, constant-time verify, unit tests, docs) | Completed (27 December 2026) |
+| B03  | Next task | Pending |
 
 ## Milestones
 
@@ -52,3 +53,11 @@
 - Generates uniformly distributed 6-digit OTPs (`000000`–`999999`) with `Locale.ROOT` formatting and no OTP logging
 - Complete backend `./mvnw test`: `BUILD SUCCESS`
 - Tests: 4 passed (`VerificationServiceApplicationTests`, 2× `OtpGeneratorTest`, `RedisIntegrationTests`), 0 failures, 0 errors, 0 skipped
+
+## B02 Verification Evidence (27 December 2026)
+
+- `OtpHasher` Spring component using `HmacSHA256` with fresh `Mac` per call for thread safety
+- Reads Base64 `OTP_HMAC_SECRET` (min 32 decoded bytes) via `verification.otp.hmac-secret` with no insecure default; fails startup if missing, malformed, or too short
+- Length-prefixed UTF-8 encoding binding `verificationId` and `otp`; Base64-encoded digest output; constant-time `MessageDigest.isEqual` verification; no logging of OTPs, secrets, or digests
+- Complete backend `./mvnw test`: `BUILD SUCCESS`
+- Tests: 13 passed (`VerificationServiceApplicationTests`, 2× `OtpGeneratorTest`, 9× `OtpHasherTest`, `RedisIntegrationTests`), 0 failures, 0 errors, 0 skipped
