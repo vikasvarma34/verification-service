@@ -6,7 +6,8 @@
 | A02  | Local Redis 8.12.2 Compose service (`127.0.0.1:6379`, persistence disabled, healthcheck, docs) | Completed (27 December 2026) |
 | A03  | Manual Redis commands lab (`SET`, `GET`, `EX`, `TTL`, `HSET`, `HGETALL`, `EXPIRE`, `INCR`, `NX`) | Completed (27 December 2026) |
 | A04  | Spring Data Redis integration (`spring-boot-starter-data-redis`, env-based config, `StringRedisTemplate` integration test, docs) | Completed (27 December 2026) |
-| B01  | Next task | Pending |
+| B01  | Secure OTP generation (`OtpGenerator` with reusable `SecureRandom`, locale-independent 6-digit formatting, unit tests) | Completed (27 December 2026) |
+| B02  | Next task | Pending |
 
 ## Milestones
 
@@ -44,3 +45,10 @@
 - Redis integration test reviewed
 - Write, read, TTL, expiration, deletion and cleanup verified
 - Existing Mockito and Netty warnings remain deferred
+
+## B01 Verification Evidence (27 December 2026)
+
+- `OtpGenerator` Spring component using a reusable `java.security.SecureRandom` instance
+- Generates uniformly distributed 6-digit OTPs (`000000`–`999999`) with `Locale.ROOT` formatting and no OTP logging
+- Complete backend `./mvnw test`: `BUILD SUCCESS`
+- Tests: 4 passed (`VerificationServiceApplicationTests`, 2× `OtpGeneratorTest`, `RedisIntegrationTests`), 0 failures, 0 errors, 0 skipped
