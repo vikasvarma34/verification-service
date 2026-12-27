@@ -16,8 +16,8 @@ class OtpHasherTest {
     void sameInputAndSecretProduceSameDigest() {
         OtpHasher hasher = new OtpHasher(SECRET_A);
 
-        String first = hasher.hash("ver-123", "042198");
-        String second = hasher.hash("ver-123", "042198");
+        String first = hasher.hash("client-a", "ver-123", "042198");
+        String second = hasher.hash("client-a", "ver-123", "042198");
 
         assertThat(first).isEqualTo(second);
     }
@@ -26,16 +26,27 @@ class OtpHasherTest {
     void differentOtpsProduceDifferentDigests() {
         OtpHasher hasher = new OtpHasher(SECRET_A);
 
-        assertThat(hasher.hash("ver-123", "042198"))
-                .isNotEqualTo(hasher.hash("ver-123", "042199"));
+        assertThat(hasher.hash("client-a", "ver-123", "042198"))
+                .isNotEqualTo(hasher.hash("client-a", "ver-123", "042199"));
     }
 
     @Test
     void differentVerificationIdsProduceDifferentDigests() {
         OtpHasher hasher = new OtpHasher(SECRET_A);
 
-        assertThat(hasher.hash("ver-123", "042198"))
-                .isNotEqualTo(hasher.hash("ver-456", "042198"));
+        assertThat(hasher.hash("client-a", "ver-123", "042198"))
+                .isNotEqualTo(hasher.hash("client-a", "ver-456", "042198"));
+    }
+
+    @Test
+    void differentClientIdsProduceDifferentDigests() {
+        OtpHasher hasher = new OtpHasher(SECRET_A);
+
+        String digestA = hasher.hash("client-a", "ver-123", "042198");
+        String digestB = hasher.hash("client-b", "ver-123", "042198");
+
+        assertThat(digestA).isNotEqualTo(digestB);
+        assertThat(hasher.verify("client-b", "ver-123", "042198", digestA)).isFalse();
     }
 
     @Test
@@ -43,28 +54,31 @@ class OtpHasherTest {
         OtpHasher hasherA = new OtpHasher(SECRET_A);
         OtpHasher hasherB = new OtpHasher(SECRET_B);
 
-        assertThat(hasherA.hash("ver-123", "042198"))
-                .isNotEqualTo(hasherB.hash("ver-123", "042198"));
+        assertThat(hasherA.hash("client-a", "ver-123", "042198"))
+                .isNotEqualTo(hasherB.hash("client-a", "ver-123", "042198"));
     }
 
     @Test
     void encodesInputsUnambiguously() {
         OtpHasher hasher = new OtpHasher(SECRET_A);
 
-        assertThat(hasher.hash("ver:12", "345678"))
-                .isNotEqualTo(hasher.hash("ver", "12:345678"));
+        assertThat(hasher.hash("client:1", "2|ver", "345678"))
+                .isNotEqualTo(hasher.hash("client", "1:2|ver", "345678"));
+        assertThat(hasher.hash("client-a", "ver:12", "345678"))
+                .isNotEqualTo(hasher.hash("client-a", "ver", "12:345678"));
     }
 
     @Test
     void verifiesCorrectAndIncorrectOtps() {
         OtpHasher hasher = new OtpHasher(SECRET_A);
-        String digest = hasher.hash("ver-123", "007341");
+        String digest = hasher.hash("client-a", "ver-123", "007341");
 
-        assertThat(hasher.verify("ver-123", "007341", digest)).isTrue();
-        assertThat(hasher.verify("ver-123", "007342", digest)).isFalse();
-        assertThat(hasher.verify("ver-999", "007341", digest)).isFalse();
-        assertThat(hasher.verify("ver-123", "007341", "not-valid-base64!!!")).isFalse();
-        assertThat(hasher.verify("ver-123", "007341", null)).isFalse();
+        assertThat(hasher.verify("client-a", "ver-123", "007341", digest)).isTrue();
+        assertThat(hasher.verify("client-a", "ver-123", "007342", digest)).isFalse();
+        assertThat(hasher.verify("client-a", "ver-999", "007341", digest)).isFalse();
+        assertThat(hasher.verify("client-b", "ver-123", "007341", digest)).isFalse();
+        assertThat(hasher.verify("client-a", "ver-123", "007341", "not-valid-base64!!!")).isFalse();
+        assertThat(hasher.verify("client-a", "ver-123", "007341", null)).isFalse();
     }
 
     @Test

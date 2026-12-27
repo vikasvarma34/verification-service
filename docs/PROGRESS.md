@@ -8,7 +8,8 @@
 | A04  | Spring Data Redis integration (`spring-boot-starter-data-redis`, env-based config, `StringRedisTemplate` integration test, docs) | Completed (27 December 2026) |
 | B01  | Secure OTP generation (`OtpGenerator` with reusable `SecureRandom`, locale-independent 6-digit formatting, unit tests) | Completed (27 December 2026) |
 | B02  | OTP HMAC-SHA256 protection (`OtpHasher`, `OTP_HMAC_SECRET` startup validation, constant-time verify, unit tests, docs) | Completed (27 December 2026) |
-| B03  | Next task | Pending |
+| B03  | Verification domain enums, request/response DTOs, versioned client-bound `OtpHasher`, `DestinationFingerprinter` with distinct `DESTINATION_HMAC_SECRET`, non-shadowing test profile, and validation/crypto tests | Completed (27 December 2026) |
+| B04  | Next task | Pending |
 
 ## Milestones
 
@@ -56,8 +57,17 @@
 
 ## B02 Verification Evidence (27 December 2026)
 
-- `OtpHasher` Spring component using `HmacSHA256` with fresh `Mac` per call for thread safety
+- Initial `OtpHasher` Spring component using `HmacSHA256` with fresh `Mac` per call for thread safety
 - Reads Base64 `OTP_HMAC_SECRET` (min 32 decoded bytes) via `verification.otp.hmac-secret` with no insecure default; fails startup if missing, malformed, or too short
-- Length-prefixed UTF-8 encoding binding `verificationId` and `otp`; Base64-encoded digest output; constant-time `MessageDigest.isEqual` verification; no logging of OTPs, secrets, or digests
-- Complete backend `./mvnw test`: `BUILD SUCCESS`
-- Tests: 13 passed (`VerificationServiceApplicationTests`, 2× `OtpGeneratorTest`, 9× `OtpHasherTest`, `RedisIntegrationTests`), 0 failures, 0 errors, 0 skipped
+- Constant-time `MessageDigest.isEqual` verification; no logging of OTPs, secrets, or digests
+- Initial `./mvnw test`: `BUILD SUCCESS` (13 passed, 0 failures, 0 errors, 0 skipped)
+
+## B03 Verification Evidence (27 December 2026)
+
+- Domain enums added: `VerificationChannel` (`EMAIL`, `SMS`), `VerificationPurpose` (`CONTACT_VERIFICATION`), `ChallengeStatus`, `DeliveryStatus`
+- Request DTOs (`CreateVerificationRequest`, `CheckVerificationRequest`, `ResendVerificationRequest`) with destination shape and strict 6 ASCII digit validation preserving leading zeros, plus safe response DTOs (`CreateVerificationResponse`, `CheckVerificationResponse`, `ResendVerificationResponse`)
+- `OtpHasher` extended with version marker (`otp-v1`), `clientId`, `verificationId`, and `otp` using length-prefixed UTF-8 encoding; obsolete client-less methods removed
+- `DestinationFingerprinter` added using `HmacSHA256`, domain/version marker (`destination-v1`), channel, canonical destination, and separate `DESTINATION_HMAC_SECRET` (rejects reuse of `OTP_HMAC_SECRET`)
+- Test-only properties moved to `application-test.properties` with `@ActiveProfiles("test")` so main `application.properties` is never shadowed
+- Complete backend `./mvnw clean test`: `BUILD SUCCESS`
+- Tests: 24 passed (`VerificationServiceApplicationTests`, 2× `OtpGeneratorTest`, 10× `OtpHasherTest`, 6× `DestinationFingerprinterTest`, 4× `VerificationDtoValidationTest`, `RedisIntegrationTests`), 0 failures, 0 errors, 0 skipped

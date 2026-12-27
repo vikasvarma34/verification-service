@@ -36,11 +36,12 @@ Redis Open Source 8.x is available under your choice of **AGPLv3**, **RSALv2**, 
    ```bash
    cp .env.example .env
    ```
-3. Generate a local `OTP_HMAC_SECRET` (Base64-encoded 32 random bytes; required for application startup):
+3. Generate two distinct local secrets (`OTP_HMAC_SECRET` and `DESTINATION_HMAC_SECRET`, each Base64-encoded 32 random bytes; required for application startup):
    ```bash
    openssl rand -base64 32
+   openssl rand -base64 32
    ```
-   Export it in your shell or set it in `.env` before running the backend. Never commit real secrets.
+   Export them in your shell or set them in `.env` before running the backend. Never reuse the same value for both secrets and never commit real secrets.
 
 ## Local Redis
 
@@ -79,6 +80,7 @@ Redis connection settings are configured via environment variables (defaults sho
 Required security configuration:
 
 - `OTP_HMAC_SECRET` — Base64-encoded secret decoding to at least 32 bytes (no default; startup fails if missing, malformed, or too short). Generate locally with `openssl rand -base64 32`.
+- `DESTINATION_HMAC_SECRET` — separate Base64-encoded secret decoding to at least 32 bytes (no default; must differ from `OTP_HMAC_SECRET`). Generate a distinct value with `openssl rand -base64 32`.
 
 By default, the service starts on port `8080`. Actuator health endpoint: `http://localhost:8080/actuator/health`.
 

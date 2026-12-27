@@ -14,48 +14,27 @@ import org.springframework.stereotype.Component;
 public class OtpHasher {
 
     private static final String HMAC_ALGORITHM = "HmacSHA256";
+    private static final String FORMAT_VERSION = "otp-v1";
     private static final int MIN_SECRET_BYTES = 32;
 
     private final SecretKeySpec secretKeySpec;
 
     public OtpHasher(@Value("${verification.otp.hmac-secret:}") String base64Secret) {
-        if (base64Secret == null || base64Secret.isBlank()) {
-            throw new IllegalStateException("OTP_HMAC_SECRET is required and must not be blank");
-        }
-
-        byte[] keyBytes;
-        try {
-            keyBytes = Base64.getDecoder().decode(base64Secret);
-        } catch (IllegalArgumentException ex) {
-            throw new IllegalStateException("OTP_HMAC_SECRET must be valid Base64", ex);
-        }
-
-        if (keyBytes.length < MIN_SECRET_BYTES) {
-            throw new IllegalStateException(
-                    "OTP_HMAC_SECRET must decode to at least " + MIN_SECRET_BYTES + " bytes");
-        }
-
+        byte[] keyBytes = decodeAndValidateSecret("OTP_HMAC_SECRET", base64Secret);
         this.secretKeySpec = new SecretKeySpec(keyBytes, HMAC_ALGORITHM);
     }
 
-    public String hash(String verificationId, String otp) {
-        Objects.requireNonNull(verificationId, "verificationId must not be null");
-        Objects.requireNonNull(otp, "otp must not be null");
-        if (verificationId.isBlank()) {
-            throw new IllegalArgumentException("verificationId must not be blank");
-        }
-        if (otp.isBlank()) {
-            throw new IllegalArgumentException("otp must not be blank");
-        }
+    public String hash(String clientId, String verificationId, String otp) {
+        requireNonBlank(clientId, "clientId");
+        requireNonBlank(verificationId, "verificationId");
+        requireNonBlank(otp, "otp");
 
-        byte[] digest = computeDigest(verificationId, otp);
+        byte[] digest = computeDigest(clientId, verificationId, otp);
         return Base64.getEncoder().encodeToString(digest);
     }
 
-    public boolean verify(String verificationId, String otp, String expectedDigestBase64) {
-        if (verificationId == null || verificationId.isBlank()
-                || otp == null || otp.isBlank()
-                || expectedDigestBase64 == null || expectedDigestBase64.isBlank()) {
+    public boolean verify(String clientId, String verificationId, String otp, String expectedDigestBase64) {
+        if (isBlank(clientId) || isBlank(verificationId) || isBlank(otp) || isBlank(expectedDigestBase64)) {
             return false;
         }
 
@@ -66,24 +45,59 @@ public class OtpHasher {
             return false;
         }
 
-        byte[] actualDigest = computeDigest(verificationId, otp);
+        byte[] actualDigest = computeDigest(clientId, verificationId, otp);
         return MessageDigest.isEqual(actualDigest, expectedDigest);
     }
 
-    private byte[] computeDigest(String verificationId, String otp) {
-        byte[] verificationIdBytes = verificationId.getBytes(StandardCharsets.UTF_8);
-        byte[] otpBytes = otp.getBytes(StandardCharsets.UTF_8);
-
+    private byte[] computeDigest(String clientId, String verificationId, String otp) {
         try {
             // Create a fresh Mac per call because javax.crypto.Mac is not thread-safe.
             Mac mac = Mac.getInstance(HMAC_ALGORITHM);
             mac.init(secretKeySpec);
-            mac.update((verificationIdBytes.length + ":").getBytes(StandardCharsets.UTF_8));
-            mac.update(verificationIdBytes);
-            mac.update((":" + otpBytes.length + ":").getBytes(StandardCharsets.UTF_8));
-            return mac.doFinal(otpBytes);
+            updateLengthPrefixed(mac, FORMAT_VERSION);
+            updateLengthPrefixed(mac, clientId);
+            updateLengthPrefixed(mac, verificationId);
+            updateLengthPrefixed(mac, otp);
+            return mac.doFinal();
         } catch (GeneralSecurityException ex) {
             throw new IllegalStateException("Failed to compute HMAC-SHA256 digest", ex);
         }
+    }
+
+    static byte[] decodeAndValidateSecret(String envVarName, String base64Secret) {
+        if (base64Secret == null || base64Secret.isBlank()) {
+            throw new IllegalStateException(envVarName + " is required and must not be blank");
+        }
+
+        byte[] keyBytes;
+        try {
+            keyBytes = Base64.getDecoder().decode(base64Secret);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalStateException(envVarName + " must be valid Base64", ex);
+        }
+
+        if (keyBytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    envVarName + " must decode to at least " + MIN_SECRET_BYTES + " bytes");
+        }
+        return keyBytes;
+    }
+
+    static void updateLengthPrefixed(Mac mac, String value) {
+        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+        mac.update((bytes.length + ":").getBytes(StandardCharsets.UTF_8));
+        mac.update(bytes);
+        mac.update((byte) '|');
+    }
+
+    private static void requireNonBlank(String value, String fieldName) {
+        Objects.requireNonNull(value, fieldName + " must not be null");
+        if (value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be blank");
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }
