@@ -7,7 +7,7 @@ Standalone verification service monorepo.
 - **Java:** 21
 - **Spring Boot:** `4.1.2` (pinned in `backend/pom.xml`)
 - **Build Tool:** Maven with Maven Wrapper (`backend/mvnw`)
-- **Starters:** Web (`spring-boot-starter-webmvc`), Validation (`spring-boot-starter-validation`), Actuator (`spring-boot-starter-actuator`)
+- **Starters:** Web (`spring-boot-starter-webmvc`), Validation (`spring-boot-starter-validation`), Actuator (`spring-boot-starter-actuator`), Data Redis (`spring-boot-starter-data-redis`)
 - **Redis (local lab):** `redis:8.12.2` (official Redis Open Source 8.x image, pinned in `compose.yaml`; persistence disabled)
 
 ## Redis License
@@ -60,17 +60,22 @@ docker compose down
 
 ## Run
 
-Start the backend from the repository root:
+Start Redis first (required for Redis health indicator and integration tests), then start the backend from the repository root:
 
 ```bash
 cd backend && ./mvnw spring-boot:run
 ```
 
+Redis connection settings are configured via environment variables (defaults shown):
+
+- `REDIS_HOST` (`localhost`)
+- `REDIS_PORT` (`6379`)
+
 By default, the service starts on port `8080`. Actuator health endpoint: `http://localhost:8080/actuator/health`.
 
 ## Test
 
-Run the test suite using the Maven Wrapper:
+Ensure the local Redis container is running (`docker compose up -d redis`), then run the test suite using the Maven Wrapper:
 
 ```bash
 cd backend && ./mvnw test

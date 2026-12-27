@@ -4,7 +4,13 @@
 | ---- | ----------- | ------ |
 | A01  | Minimal monorepo bootstrap (Java 21, Spring Boot 4.1.2, Maven Wrapper, Web/Validation/Actuator, context-load test, docs, gitignore, `.env.example`) | Completed (27 December 2026) |
 | A02  | Local Redis 8.12.2 Compose service (`127.0.0.1:6379`, persistence disabled, healthcheck, docs) | Completed (27 December 2026) |
-| A03  | Next task | Pending |
+| A03  | Manual Redis commands lab (`SET`, `GET`, `EX`, `TTL`, `HSET`, `HGETALL`, `EXPIRE`, `INCR`, `NX`) | Completed (27 December 2026) |
+| A04  | Spring Data Redis integration (`spring-boot-starter-data-redis`, env-based config, `StringRedisTemplate` integration test, docs) | Completed (27 December 2026) |
+| B01  | Next task | Pending |
+
+## Milestones
+
+- **Milestone A (A01–A04):** Completed (27 December 2026)
 
 ## A01 Verification Evidence (27 December 2026)
 
@@ -25,3 +31,16 @@
 - `redis-cli PING` returned `PONG`
 - Runtime `CONFIG GET` confirmed `appendonly=no` and `save=""`
 - No unresolved implementation issues
+
+## A03 Verification Evidence (27 December 2026)
+
+- `SET`, `GET`, `EX`, `TTL`, `HSET`, `HGETALL`, `EXPIRE`, `INCR` and `NX` worked successfully
+- All four temporary lab keys were deleted
+
+## A04 Verification Evidence (27 December 2026)
+
+- Maven `clean test`: `BUILD SUCCESS`
+- 2 tests passed, 0 failures, 0 errors, 0 skipped
+- Redis integration test reviewed
+- Write, read, TTL, expiration, deletion and cleanup verified
+- Existing Mockito and Netty warnings remain deferred
