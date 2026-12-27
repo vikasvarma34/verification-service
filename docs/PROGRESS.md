@@ -1,0 +1,17 @@
+# Progress
+
+| Task | Description | Status |
+| ---- | ----------- | ------ |
+| A01  | Minimal monorepo bootstrap (Java 21, Spring Boot 4.1.2, Maven Wrapper, Web/Validation/Actuator, context-load test, docs, gitignore, `.env.example`) | Completed (27 December 2026) |
+| A02  | Next task | Pending |
+
+## A01 Verification Evidence (27 December 2026)
+
+- Java 21.0.12
+- Spring Boot 4.1.2
+- Maven 3.9.16 via Maven Wrapper
+- `./mvnw test`: `BUILD SUCCESS`
+- Tests: 1 passed, 0 failures, 0 errors, 0 skipped
+- Health endpoint: HTTP 200, status `UP`
+- `.gitignore` and `.env.example` reviewed
+- Non-blocking Mockito dynamic agent warning deferred
